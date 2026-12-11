@@ -6,6 +6,8 @@ Most "awesome animation" lists are inventories of libraries. This one starts one
 
 **Two rules for everything here:** motion must respect `prefers-reduced-motion`, and it must not cost you Core Web Vitals. An effect that shifts layout or blocks the main thread is a bug, not a design.
 
+**Live demo of all twelve effects:** https://phil-on1407.github.io/awesome-prompt-animations/
+
 - [Prompt recipes](#prompt-recipes) — copy-paste prompts, in [`prompts/`](prompts/)
 - [Prompt libraries](#prompt-libraries-ai-assisted-ui-work)
 - [Libraries by category](#css-animation-libraries)
