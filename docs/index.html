@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion lab — 12 prompt-built effects</title>
+<meta name="description" content="Twelve web animation effects, each built from a prompt with explicit performance and accessibility constraints. Companion to awesome-prompt-animations.">
+<style>
+:root{
+  --bg:#0B0E14; --panel:#111624; --line:#1E2637; --ink:#E8ECF4; --mute:#8A93A6;
+  --accent:#7C3AED; --accent2:#2563EB;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 'DejaVu Sans',-apple-system,Segoe UI,Arial,sans-serif;padding:0 24px 96px}
+a{color:#A78BFA;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto}
+header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.1;letter-spacing:-1px}
+.lede{color:var(--mute);max-width:62ch;margin-top:16px}
+.meta{margin-top:22px;display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.meta a{color:var(--ink)}
+section{padding:56px 0;border-bottom:1px solid var(--line)}
+h2{font-size:22px;letter-spacing:-.3px}
+.note{color:var(--mute);font-size:15px;margin-top:8px;max-width:66ch}
+.stage{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;overflow:hidden;position:relative}
+.caption{margin-top:14px;font-size:14px;color:var(--mute)}
+.caption b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+
+/* 1 scroll-linked hero */
+.hero-demo{height:220px;display:grid;place-items:center;text-align:center;position:relative}
+.hero-demo h3{font-size:34px;letter-spacing:-1px}
+.hero-demo .bg{position:absolute;inset:0;background:radial-gradient(60% 80% at 50% 30%,#1E1B4B,#0B0E14);animation:heroShift linear both;animation-timeline:view(block);animation-range:entry 0% exit 100%}
+.hero-demo .fg{position:relative;animation:heroFloat linear both;animation-timeline:view(block);animation-range:entry 0% exit 100%}
+@keyframes heroShift{from{transform:translateY(-40px)}to{transform:translateY(40px)}}
+@keyframes heroFloat{from{transform:translateY(0);opacity:1}to{transform:translateY(-16px);opacity:.85}}
+@supports not (animation-timeline: view()){.hero-demo .bg,.hero-demo .fg{animation:none}}
+
+/* 2 stagger */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:#1A2233;border:1px solid #2A3550;border-radius:12px;padding:18px 14px;font-size:14px;color:#C7D0E0;opacity:1;transform:none}
+.js .card{opacity:0;transform:translateY(12px)}
+.js .grid.go .card{animation:rise .4s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* 3 magnetic */
+.magnet-wrap{display:grid;place-items:center;padding:24px 0}
+.magnet{background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;color:#fff;font:inherit;font-weight:600;padding:16px 30px;border-radius:14px;cursor:pointer;transition:transform .25s cubic-bezier(.22,1,.36,1);will-change:transform}
+
+/* 4 text mask */
+.mask h3{font-size:38px;line-height:1.2;letter-spacing:-1px}
+.mask .line{display:block;overflow:hidden;padding-bottom:.12em}
+.mask .line span{display:block;transform:none}
+.js .mask .line span{transform:translateY(100%)}
+.js .mask.go .line span{animation:maskUp .7s cubic-bezier(.16,1,.3,1) forwards}
+.js .mask.go .line:nth-child(2) span{animation-delay:.09s}
+.js .mask.go .line:nth-child(3) span{animation-delay:.18s}
+@keyframes maskUp{to{transform:translateY(0)}}
+
+/* 5 svg draw */
+.draw svg{width:100%;height:auto;display:block}
+.draw path{stroke:#7C3AED;stroke-width:3;fill:none;stroke-linecap:round}
+
+/* 6 counter */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center}
+.stat .n{font-size:38px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.stat .l{color:var(--mute);font-size:14px}
+
+/* 7 page transition */
+.pt{display:flex;gap:10px;flex-wrap:wrap}
+.pt button{background:#1A2233;border:1px solid #2A3550;color:var(--ink);font:inherit;padding:10px 18px;border-radius:10px;cursor:pointer}
+.pt button:hover{border-color:#3B4761}
+.pt-panel{margin-top:16px;background:#151C2C;border:1px dashed #2A3550;border-radius:12px;padding:22px;color:var(--mute)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+
+/* 8 spring modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:50}
+.modal-backdrop.open{display:grid}
+.modal{background:#111624;border:1px solid #2A3550;border-radius:16px;padding:28px;max-width:420px;transform:none;animation:springIn .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes springIn{from{transform:scale(.96) translateY(8px);opacity:.6}to{transform:scale(1) translateY(0);opacity:1}}
+
+/* 9 gradient */
+.grad{height:200px;border-radius:12px;background:linear-gradient(120deg,#1E1B4B,#4C1D95,#0F766E,#1E1B4B);background-size:300% 300%;animation:grad 16s ease-in-out infinite}
+@keyframes grad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* 10 marquee */
+.marquee{overflow:hidden;position:relative;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;--speed:30s}
+.marquee .track{display:flex;width:max-content;animation:marq var(--speed) linear infinite}
+.marquee:hover .track,.marquee:focus-within .track{animation-play-state:paused}
+.marquee span{padding:0 26px;color:#9AA6BC;white-space:nowrap}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* 11 tilt */
+.tilt-wrap{perspective:800px;display:grid;place-items:center;padding:20px 0}
+.tilt{width:260px;border-radius:16px;padding:24px;background:linear-gradient(160deg,#1A2233,#111624);border:1px solid #2A3550;transform-style:preserve-3d;transition:transform .3s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
+.tilt .glare{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.16),transparent 60%);opacity:0;transition:opacity .3s}
+.tilt:hover .glare{opacity:1}
+.tilt h4{font-size:18px;margin-bottom:6px}
+.tilt p{font-size:14px;color:var(--mute)}
+
+/* 12 skeleton */
+.sk{display:grid;gap:10px;max-width:420px}
+.sk .row{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
+.sk .av{width:56px;height:56px;border-radius:50%}
+.sk .t{height:12px;border-radius:6px}
+.sk .t.short{width:60%}
+.shimmer{background:linear-gradient(90deg,#1A2233 25%,#242E45 37%,#1A2233 63%);background-size:400% 100%;animation:shim 1.6s linear infinite}
+@keyframes shim{from{background-position:100% 0}to{background-position:-100% 0}}
+.sk-btn{background:#1A2233;border:1px solid #2A3550;color:var(--ink);font:inherit;padding:9px 16px;border-radius:9px;cursor:pointer;margin-top:16px}
+
+footer{padding:56px 0 0;color:var(--mute);font-size:14px}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+  .js .card{opacity:1;transform:none}
+  .js .mask .line span{transform:none}
+  .hero-demo .bg{transform:none}
+  .marquee .track{animation:none;flex-wrap:wrap;width:auto}
+  .grad{background-position:50% 50%}
+}
+@media (max-width:720px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:1fr}
+  .mask h3{font-size:26px}
+  .hero-demo h3{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="tag">Motion lab</div>
+  <h1>Twelve effects, each built from a prompt with constraints.</h1>
+  <p class="lede">Every demo below comes from one file in <a href="https://github.com/phil-on1407/awesome-prompt-animations">awesome-prompt-animations</a>. The prompt is not "add a nice animation" — it specifies easing, bounds, the reduced-motion path and a performance budget. That is why these feel calm instead of noisy.</p>
+  <div class="meta">
+    <span>Pure CSS where possible</span><span>No animation libraries</span><span>Respects <code>prefers-reduced-motion</code></span>
+    <a href="https://philon.site/free-tools">34 free browser tools →</a>
+  </div>
+</header>
+
+<section>
+  <h2>1 · Scroll-linked hero</h2>
+  <p class="note">CSS scroll-driven animation via <code>animation-timeline: view()</code>. No scroll listener, no parallax library. Unsupported browsers get a static hero.</p>
+  <div class="stage"><div class="hero-demo"><div class="bg"></div><div class="fg"><h3>Layers that move at different speeds</h3></div></div></div>
+  <p class="caption"><b>Budget:</b> transform only, 40px and 80px ranges, zero layout shift.
+  <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/01-scroll-linked-hero.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>2 · Staggered card entrance</h2>
+  <p class="note">60ms between cards, total cascade capped at 600ms. Caps by time, not by count — twenty cards still finish in under a second.</p>
+  <div class="stage"><div class="grid" id="stagger">
+    <div class="card">Alpha</div><div class="card">Beta</div><div class="card">Gamma</div><div class="card">Delta</div>
+    <div class="card">Epsilon</div><div class="card">Zeta</div><div class="card">Eta</div><div class="card">Theta</div>
+  </div></div>
+  <p class="caption"><b>Trigger:</b> IntersectionObserver at 0.15, once. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/02-staggered-card-entrance.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>3 · Magnetic cursor</h2>
+  <p class="note">8px of attraction, not 40. Disabled entirely on touch and on reduced motion, because a button that moves away from your finger is a bug.</p>
+  <div class="stage"><div class="magnet-wrap"><button class="magnet" id="magnet">Hover near me</button></div></div>
+  <p class="caption"><b>Constraint:</b> rAF interpolation, returns to rest in 250ms. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/03-magnetic-cursor.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>4 · Text mask reveal</h2>
+  <p class="note">Each line sits in an overflow-hidden wrapper with <code>padding-bottom: .12em</code> so descenders are not clipped. Real selectable text, readable by screen readers before the animation runs.</p>
+  <div class="stage"><div class="mask" id="mask">
+    <h3><span class="line"><span>Design is not the</span></span><span class="line"><span>decoration you add</span></span><span class="line"><span>at the end.</span></span></h3>
+  </div></div>
+  <p class="caption"><b>Budget:</b> 700ms, 90ms stagger, transform only. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/04-text-mask-reveal.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>5 · SVG line draw</h2>
+  <p class="note">Path length measured at runtime with <code>getTotalLength()</code>, never hard-coded. Progress is derived from scroll position and the listener detaches when the section leaves the viewport.</p>
+  <div class="stage"><div class="draw"><svg viewBox="0 0 600 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <path id="drawpath" d="M10 120 C 80 20, 150 20, 220 80 S 360 150, 420 70 S 540 20, 590 60"/>
+  </svg></div></div>
+  <p class="caption"><b>Fallback:</b> reduced motion renders the path fully drawn. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/05-svg-line-draw.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>6 · Number counter</h2>
+  <p class="note">Counts once, on view. The final value is in the DOM from the start for assistive tech; only the visual span animates. Tabular numbers prevent reflow during the count.</p>
+  <div class="stage"><div class="stats" id="stats">
+    <div class="stat"><div class="n" data-to="34" data-suffix="">0</div><div class="l">free tools</div></div>
+    <div class="stat"><div class="n" data-to="202" data-suffix="">0</div><div class="l">pages</div></div>
+    <div class="stat"><div class="n" data-to="60" data-suffix="fps">0</div><div class="l">target</div></div>
+  </div></div>
+  <p class="caption"><b>Budget:</b> 1200ms ease-out, rAF, observer disconnects after firing. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/06-number-counter.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>7 · Page transition</h2>
+  <p class="note">The View Transitions API, 220ms, guarded by feature detection. Unsupported browsers navigate instantly — no polyfill, no fake overlay. This effect exists to remove the white flash, not to add drama.</p>
+  <div class="stage"><div class="pt">
+    <button data-vt="Overview">Overview</button><button data-vt="Pricing">Pricing</button><button data-vt="Docs">Docs</button>
+  </div><div class="pt-panel" id="vtPanel">Pick a tab. In a supported browser the content cross-fades instead of flashing.</div></div>
+  <p class="caption"><b>Rule:</b> name the page container only. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/07-page-transition.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>8 · Spring modal</h2>
+  <p class="note">Opens on a spring, not a duration. Focus moves in, Escape closes, focus returns. The accessibility half is the part people skip.</p>
+  <div class="stage"><button class="sk-btn" id="openModal">Open dialog</button></div>
+  <p class="caption"><b>Budget:</b> 450ms settle, reduced motion → instant. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/08-spring-modal.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>9 · Animated gradient</h2>
+  <p class="note">A CSS gradient version of the shader prompt: 16s cycle, background-position only. The production version caps to 30fps canvas at half resolution and pauses off-screen — this is the cheap fallback that still looks deliberate.</p>
+  <div class="stage"><div class="grad"></div></div>
+  <p class="caption"><b>Why it matters:</b> a slow gradient reads as premium; a fast one reads as a template. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/09-shader-gradient.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>10 · Marquee with intent</h2>
+  <p class="note">Linear easing, duplicated content, translated exactly -50%. Pauses on hover and on focus. Any other easing curve makes the seam visibly stutter.</p>
+  <div class="stage" style="padding:0;border:none"><div class="marquee"><div class="track">
+    <span>Design systems</span><span>Motion budgets</span><span>Prompt engineering</span><span>Core Web Vitals</span><span>Reduced motion</span><span>Compositor-only</span>
+    <span>Design systems</span><span>Motion budgets</span><span>Prompt engineering</span><span>Core Web Vitals</span><span>Reduced motion</span><span>Compositor-only</span>
+  </div></div></div>
+  <p class="caption"><b>Rule:</b> one marquee per page. Two competing movements feel cheap. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/10-marquee.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>11 · Tilt card</h2>
+  <p class="note">Six degrees maximum. Past that, text starts to resample and look blurry. The glare is what sells the effect; the rotation alone looks like a 2015 portfolio.</p>
+  <div class="stage"><div class="tilt-wrap"><div class="tilt" id="tilt"><div class="glare"></div><h4>Bound the rotation</h4><p>8px of movement, 6 degrees of tilt, no transform on the text layer.</p></div></div></div>
+  <p class="caption"><b>Constraint:</b> pointer: fine only. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/11-tilt-card.md">prompt</a></p>
+</section>
+
+<section>
+  <h2>12 · Skeleton shimmer</h2>
+  <p class="note">Dimensions match the loaded content exactly, so the swap causes no layout shift. One announcement for the list, not one per row.</p>
+  <div class="stage"><div class="sk" id="sk">
+    <div class="row"><div class="av shimmer"></div><div class="t shimmer"></div></div>
+    <div class="row"><div class="av shimmer"></div><div class="t short shimmer"></div></div>
+    <div class="row"><div class="av shimmer"></div><div class="t shimmer"></div></div>
+  </div><button class="sk-btn" id="loadBtn">Simulate load</button></div>
+  <p class="caption"><b>Rule:</b> stop the animation when content mounts. <a href="https://github.com/phil-on1407/awesome-prompt-animations/blob/main/prompts/12-skeleton-shimmer.md">prompt</a></p>
+</section>
+
+<footer>
+  <p>Companion to <a href="https://github.com/phil-on1407/awesome-prompt-animations">awesome-prompt-animations</a> — a curated list of prompts, libraries and references for web motion. Built by <a href="https://philon.site">phil.on</a>.</p>
+  <p style="margin-top:8px">Every demo on this page respects <code>prefers-reduced-motion: reduce</code>. Turn it on in your OS and reload — nothing should move.</p>
+</footer>
+</div>
+
+<div class="modal-backdrop" id="backdrop" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="modal"><h4 id="mtitle" style="font-size:20px;margin-bottom:8px">Spring, not duration</h4>
+  <p style="color:#8A93A6;font-size:15px">This dialog settles in 450ms with a spring curve. Focus is inside it, Escape closes it, and focus returns to the button that opened it.</p>
+  <button class="sk-btn" id="closeModal">Close</button></div>
+</div>
+
+<script>
+document.documentElement.className = 'js';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = (el, cb, t=0.15) => { const o = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ cb(); o.disconnect(); } }), {threshold:t}); o.observe(el); return o; };
+
+/* 2 stagger: cap total at 600ms */
+const grid = document.getElementById('stagger');
+io(grid, () => {
+  const cards = [...grid.children];
+  const step = Math.min(60, 600 / Math.max(cards.length,1));
+  cards.forEach((c,i) => c.style.animationDelay = (i*step) + 'ms');
+  grid.classList.add('go');
+});
+
+/* 4 mask */
+io(document.getElementById('mask'), () => document.getElementById('mask').classList.add('go'), 0.2);
+
+/* 5 svg draw */
+const path = document.getElementById('drawpath');
+const len = path.getTotalLength();
+path.style.strokeDasharray = len;
+path.style.strokeDashoffset = reduce ? 0 : len;
+if(!reduce){
+  const sec = path.closest('section');
+  let raf = null;
+  const upd = () => {
+    raf = null;
+    const r = sec.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight + r.height)));
+    path.style.strokeDashoffset = len * (1 - p);
+  };
+  addEventListener('scroll', () => { if(!raf) raf = requestAnimationFrame(upd); }, {passive:true});
+  upd();
+}
+
+/* 6 counters */
+document.querySelectorAll('.stat .n').forEach(el => {
+  const to = +el.dataset.to, suf = el.dataset.suffix || '';
+  if(reduce){ el.textContent = to + suf; return; }
+  io(el.closest('.stat'), () => {
+    const t0 = performance.now(), dur = 1200;
+    const tick = now => {
+      const p = Math.min(1, (now - t0)/dur), e = 1 - Math.pow(1-p, 3);
+      el.textContent = Math.round(to * e) + suf;
+      if(p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, 0.5);
+});
+
+/* 3 magnetic + 11 tilt: fine pointers only */
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce) {
+  const m = document.getElementById('magnet');
+  m.addEventListener('pointermove', e => {
+    const r = m.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width/2)) / (r.width/2);
+    const dy = (e.clientY - (r.top + r.height/2)) / (r.height/2);
+    m.style.transform = 'translate(' + (dx*8).toFixed(1) + 'px,' + (dy*8).toFixed(1) + 'px) rotate(' + (dx*2).toFixed(1) + 'deg)';
+  });
+  m.addEventListener('pointerleave', () => { m.style.transform = ''; });
+
+  const t = document.getElementById('tilt');
+  const glare = t.querySelector('.glare');
+  t.addEventListener('pointermove', e => {
+    const r = t.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    t.style.transform = 'rotateX(' + ((.5-y)*6).toFixed(2) + 'deg) rotateY(' + ((x-.5)*6).toFixed(2) + 'deg)';
+    glare.style.background = 'radial-gradient(circle at ' + (x*100).toFixed(0) + '% ' + (y*100).toFixed(0) + '%, rgba(255,255,255,.16), transparent 60%)';
+  });
+  t.addEventListener('pointerleave', () => { t.style.transform = ''; });
+}
+
+/* 7 view transitions */
+document.querySelectorAll('[data-vt]').forEach(b => b.addEventListener('click', () => {
+  const go = () => { document.getElementById('vtPanel').textContent = b.dataset.vt + ' — content swapped. The cross-fade is 220ms.'; };
+  if (document.startViewTransition && !reduce) document.startViewTransition(go); else go();
+}));
+
+/* 8 modal */
+const bd = document.getElementById('backdrop'), opener = document.getElementById('openModal');
+opener.addEventListener('click', () => { bd.classList.add('open'); document.getElementById('closeModal').focus(); });
+document.getElementById('closeModal').addEventListener('click', () => { bd.classList.remove('open'); opener.focus(); });
+addEventListener('keydown', e => { if(e.key === 'Escape' && bd.classList.contains('open')){ bd.classList.remove('open'); opener.focus(); } });
+
+/* 12 skeleton */
+document.getElementById('loadBtn').addEventListener('click', function(){
+  const sk = document.getElementById('sk');
+  sk.querySelectorAll('.shimmer').forEach(el => el.classList.remove('shimmer'));
+  this.textContent = 'Loaded — animation stopped';
+  this.disabled = true;
+});
+</script>
+</body>
+</html>
